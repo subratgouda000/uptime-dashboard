@@ -1,0 +1,11 @@
+{
+  "name": "uptime-worker",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "ping-all": "node ping.js"
+  },
+  "dependencies": {
+    "pg": "^8.12.0"
+  }
+}

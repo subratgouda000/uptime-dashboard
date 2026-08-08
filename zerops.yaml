@@ -1,0 +1,43 @@
+zerops:
+  - setup: api
+    build:
+      base: nodejs@22
+      buildCommands:
+        - cd api && npm install
+      deployFiles: ./api/~
+    run:
+      base: nodejs@22
+      ports:
+        - port: 3000
+          httpSupport: true
+      start: npm run start
+      envVariables:
+        DATABASE_URL: ${db_connectionString}
+
+  - setup: worker
+    build:
+      base: nodejs@22
+      buildCommands:
+        - cd worker && npm install
+      deployFiles: ./worker/~
+    run:
+      base: nodejs@22
+      envVariables:
+        DATABASE_URL: ${db_connectionString}
+      crontab:
+        - command: npm run ping-all
+          timing: "*/5 * * * *"
+
+  - setup: frontend
+    build:
+      base: nodejs@22
+      buildCommands:
+        - cd frontend && npm install && npm run build
+      deployFiles: ./frontend/dist/~
+      envVariables:
+        VITE_API_URL: ${api_zeropsSubdomain}
+    run:
+      base: static
+      ports:
+        - port: 80
+          httpSupport: true
